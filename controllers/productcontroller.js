@@ -1,5 +1,92 @@
 import database from "../Services/database.js"
 
+export async function getSearchProduct(req,res){
+  console.log(`GET / SearchProduct id =  ${req.params.id} is  requested`)
+    try {
+       const result = await database.query({
+        text:`SELECT p.*,
+                        (
+                          SELECT row_to_json(brand_obj)
+                          FROM ( SELECT "brandId","brandName"
+                              FROM brands
+                              WHERE "brandId" =p."brandId")brand_obj
+                        )AS brand,
+                        (
+                          SELECT row_to_json(pdt_obj)
+                          FROM ( SELECT "pdTypeId","pdTypeName"
+                              FROM "pdTypes"
+                              WHERE "pdTypeId" =p."pdTypeId")pdt_obj
+
+                        )AS pdt
+                        FROM products p
+                        WHERE (
+                          p."pdId" ILIKE  $1 
+                          OR p."pdName" ILIKE  $1
+                          OR p."pdRemark" ILIKE  $1
+
+                        )`,
+        values:[`%${req.params.id}%`]
+       });
+        // const strQuery=`SELECT p.*,
+        //                 (
+        //                   SELECT row_to_json(brand_obj)
+        //                   FROM ( SELECT "brandId","brandName"
+        //                       FROM brands
+        //                       WHERE "brandId" =p."brandId")brand_obj
+        //                 )AS brand,
+        //                 (
+        //                   SELECT row_to_json(pdt_obj)
+        //                   FROM ( SELECT "pdTypeId","pdTypeName"
+        //                       FROM "pdTypes"
+        //                       WHERE "pdTypeId" =p."pdTypeId")pdt_obj
+
+        //                 )AS pdt
+        //                 FROM products p`
+        // const result = await database.query(strQuery);
+        return res.status(200).json(result.rows)
+    } catch (error) {
+        return res.status(500).json({
+            message:error.message
+        })
+        
+    }
+
+}
+
+
+export async function getThreeProduct(req,res){
+    console.log(`GET /products/ is get Three Product requested`)
+    try {
+       const result = await database.query({
+        text:`SELECT p.*,
+                        (
+                          SELECT row_to_json(brand_obj)
+                          FROM ( SELECT "brandId","brandName"
+                              FROM brands
+                              WHERE "brandId" =p."brandId")brand_obj
+                        )AS brand,
+                        (
+                          SELECT row_to_json(pdt_obj)
+                          FROM ( SELECT "pdTypeId","pdTypeName"
+                              FROM "pdTypes"
+                              WHERE "pdTypeId" =p."pdTypeId")pdt_obj
+
+                        )AS pdt
+                        FROM products p
+                        ORDER BY "pdId"
+                        LIMIT 3`,
+       });
+        return res.status(200).json(result.rows)
+    } catch (error) {
+        return res.status(500).json({
+            message:error.message
+        })
+        
+    }
+}
+
+
+
 export async function getAllproducts(req,res){
     console.log(`GET /products/ is requested`)
     try {
@@ -18,7 +105,8 @@ export async function getAllproducts(req,res){
                               WHERE "pdTypeId" =p."pdTypeId")pdt_obj
 
                         )AS pdt
-                        FROM products p`,
+                        FROM products p
+                        ORDER BY "pdId"`,
        });
         // const strQuery=`SELECT p.*,
         //                 (
@@ -164,6 +252,50 @@ export async function putProduct(req,res) {
     } catch (error) {
         return res.status(500).json({message:error.message})
     }
+}
+
+export async function deleteproduct(req,res){
+  console.log(`DELETE /products/${req.params.id} is requested`);
+  try {
+    const bodydata = req.body;
+    const result = await database.query({
+      text: `DELETE FROM products 
+              WHERE "pdId" = $1`,
+      values: [req.params.id]
+    })
+    if(result.rowCount === 0) {
+      return res.status(404).json({message: `Product with id ${req.params.id} not found`}); 
+    }
+    return res.status(200).json({
+      message: `Product with id ${req.params.id} deleted successfully`
+    });
+  } catch (error) {
+    return res.status(500).json({message:error.message})
+  }
+}
+
+export async function getProductsByBrandId(req,res){
+  console.log(`GET /products/brands/id is requested`);
+  try {
+    const result = await database.query({
+      text: `SELECT p.*, 
+              (
+                SELECT row_to_json(pdt_obj)
+                FROM (SELECT "pdTypeId", "pdTypeName"
+                      FROM "pdTypes"
+                      WHERE "pdTypeId" = p."pdTypeId")pdt_obj
+              )AS pdt
+              FROM products p
+              WHERE p."brandId" ILIKE  $1`,
+            values:[req.params.id]
+          })
+          return res.status(200).json(result.rows)
+    
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message
+    })
+  }
 }
 
 // export async function getProducts(req,res) {

@@ -4,6 +4,8 @@ import pkg, { Connection }  from 'pg';
 import dotenv from 'dotenv';
 import bodyparser from 'body-parser';
 import productRoute from "./routes/productRoute.js"
+import cors from "cors"
+import memberRoute from "./routes/memberRoute.js"
 
 
 dotenv.config();
@@ -14,8 +16,19 @@ const { Pool } = pkg;
 const app = express();
 // เรียกใช้ body-parser เพื่อให้สามารถรับข้อมูล JSON ได้
 const port = process.env.PORT;
+
+app.use(cors({
+  origin:[`http://localhost:5174`,``],
+  methods:['GET','POST','PUT','DELETE'],
+  credentials:true
+}));
+app.use("/img_pd",express.static("img_pd"))
+
 app.use(bodyparser.json());
+
 app.use(productRoute)
+app.use(memberRoute)
+
 
 // const database = new Pool({
   //   //connectionString:`postgres://username:${encodeURIComponent(`password`)}@host:port/NameDatabase`,
