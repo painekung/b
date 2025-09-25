@@ -6,8 +6,9 @@ import bodyparser from 'body-parser';
 import productRoute from "./routes/productRoute.js"
 import cors from "cors"
 import memberRoute from "./routes/memberRoute.js"
-
-
+import cookieParser from 'cookie-parser';
+import jwt from 'jsonwebtoken'
+import cartRoute from "./routes/cartRoute.js"
 dotenv.config();
 
 const { Pool } = pkg;
@@ -17,15 +18,20 @@ const app = express();
 // เรียกใช้ body-parser เพื่อให้สามารถรับข้อมูล JSON ได้
 const port = process.env.PORT;
 
+app.use(express.json()); // ✅ parse JSON body
+app.use(express.urlencoded({ extended: true })); // ✅ parse form-urlencoded
+
 app.use(cors({
-  origin:[`http://localhost:5174`,``],
-  methods:['GET','POST','PUT','DELETE'],
-  credentials:true
-}));
+    origin:['http://localhost:5173','http://127.0.0.1:5173'], //Domain ของ Frontend
+    methods:['GET','POST','PUT','DELETE'], //Method ที่อนุญาต
+    credentials:true  //ให้ส่งข้อมูล Header+Cookie ได้
+}))
+
 app.use("/img_pd",express.static("img_pd"))
 
 app.use(bodyparser.json());
-
+app.use(cookieParser())
+app.use(cartRoute)
 app.use(productRoute)
 app.use(memberRoute)
 

@@ -298,27 +298,4 @@ export async function getProductsByBrandId(req,res){
   }
 }
 
-// export async function getProducts(req,res) {
-//     app.get('/products',async(req,res)=>{
-//     console.log('GET /products is request');
-//     try{
-//       const strQuery = 'SELECT * FROM products';
-//       const result =await database.query(strQuery);
-//       return res.status(200).json(result.rows)
-//       res.send(`
-//         <h1>Products List</h1>
-//         <p><span style="text-transform: uppercase; font-weight: bold;">Id:</span> <span style="text-transform: lowercase;">${result.rows[0].pdId}</span></p>
-//         <p><span style="text-transform: uppercase; font-weight: bold;">Name:</span> <span style="text-transform: lowercase;">${result.rows[0].pdName}</span></p>
-//         <p><span style="text-transform: uppercase; font-weight: bold;">Price:</span> <span style="text-transform: lowercase;">${result.rows[0].pdPrice}</span></p>
-//       `);
-
-//     }
-//     catch(err){
-//       console.log(`Database error: ${err.message}`);
-//       return res.status(500).json({
-//         message:err.message
-//       });
-//     }
-//   });
-// }
 
